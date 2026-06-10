@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>员工列表</title>
+    <!-- 引入 Bootstrap CSS -->
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.0/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* 简单的加载状态样式 */
+        .loading {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.7);
+            color: #fff;
+            padding: 15px 25px;
+            border-radius: 5px;
+            z-index: 9999;
+        }
+        /* 表格头像样式优化 */
+        .avatar-box {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            overflow: hidden;
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+        }
+        .avatar-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body class="container mt-4">
+<!-- 加载提示 -->
+<div class="loading" id="loading">正在加载...</div>
+
+<h3 class="mb-3">员工信息管理</h3>
+
+<!-- 搜索表单 -->
+<!-- 【优化】使用 th:with 缓存参数，防止分页时丢失搜索条件 -->
+<form th:action="@{/emp2/get}" method="get" class="form-inline mb-3" th:with="nameParam=${param.name},departParam=${param.departid},roleParam=${param.roleid}">
+
+    <!-- 姓名输入框 -->
+    <input type="text" name="name" class="form-control mr-2" placeholder="输入员工姓名"
+           th:value="${nameParam != null ? nameParam[0] : ''}">
+
+    <!-- 部门下拉框 -->
+    <select name="departid" class="form-control mr-2">
+        <option value="0">-- 请选择部门 --</option>
+        <option th:each="dep : ${departList}"
+                th:value="${dep.id}"
+                th:text="${dep.name}"
+                th:selected="${departParam != null and departParam[0] == dep.id}">
+        </option>
+    </select>
+
+    <!-- 角色下拉框 -->
+    <select name="roleid" class="form-control mr-2">
+        <option value="0">-- 请选择角色 --</option>
+        <option th:each="role : ${rolesList}"
+                th:value="${role.id}"
+                th:text="${role.name}"
+                th:selected="${roleParam != null and roleParam[0] == role.id}">
+        </option>
+    </select>
+
+    <button type="submit" class="btn btn-primary">搜索</button>
+    <a th:href="@{/emp2/list2}" class="btn btn-secondary ml-2">重置</a>
+</form>
+
+<!-- 数据表格 -->
+<table class="table table-bordered table-hover">
+    <thead class="thead-light">
+    <tr>
+        <th>ID</th>
+        <th>姓名</th>
+        <th>部门</th>
+        <th>角色</th>
+        <th>头像</th>
+        <th>操作</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- 判断列表是否为空 -->
+    <tr th:if="${pageInfo.list.empty}">
+        <td colspan="6" class="text-center text-muted">暂无数据</td>
+    </tr>
+
+    <!-- 数据行 -->
+    <tr th:each="emp : ${pageInfo.list}" th:unless="${pageInfo.list.empty}">
+        <td th:text="${emp.id}"></td>
+        <td th:text="${emp.name}"></td>
+        <td th:text="${emp.departName}"></td>
+        <td th:text="${emp.roleName}"></td>
+        <td>
+            <!-- 【优化】头像显示逻辑，增加默认占位符 -->
+            <div class="avatar-box">
+                <img th:if="${emp.empimage}" th:src="${emp.empimage}" th:alt="${emp.name}">
+                <span th:unless="${emp.empimage}" class="text-muted">无</span>
+            </div>
+        </td>
+        <td>
+            <a th:href="@{/emp2/toUpdate(id=${emp.id})}" class="btn btn-sm btn-warning">修改</a>
+            <a th:href="@{/emp2/delete(id=${emp.id})}" class="btn btn-sm btn-danger" onclick="return confirm('确定删除?')">删除</a>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<!-- 分页组件 -->
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center">
+        <!-- 上一页 -->
+        <li class="page-item" th:classappend="${pageInfo.pageNum == 1} ? 'disabled'">
+            <!-- 【优化】使用缓存的参数变量，确保分页时搜索条件不丢失 -->
+            <a class="page-link"
+               th:href="@{/emp2/list2(pageNum=${pageInfo.pageNum - 1}, pageSize=${pageInfo.pageSize}, name=${nameParam}, departid=${departParam}, roleid=${roleParam})}"
+               aria-label="Previous">
+                <span aria-hidden="true">&laquo;</span>
+            </a>
+        </li>
+
+        <!-- 页码显示 -->
+        <li class="page-item disabled">
+            <a class="page-link" href="#">第 <span th:text="${pageInfo.pageNum}"></span> 页</a>
+        </li>
+        <li class="page-item disabled">
+            <a class="page-link" href="#">共 <span th:text="${pageInfo.pages}"></span> 页</a>
+        </li>
+
+        <!-- 下一页 -->
+        <li class="page-item" th:classappend="${pageInfo.pageNum == pageInfo.pages} ? 'disabled'">
+            <!-- 【优化】同上 -->
+            <a class="page-link"
+               th:href="@{/emp2/list2(pageNum=${pageInfo.pageNum + 1}, pageSize=${pageInfo.pageSize}, name=${nameParam}, departid=${departParam}, roleid=${roleParam})}"
+               aria-label="Next">
+                <span aria-hidden="true">&raquo;</span>
+            </a>
+        </li>
+    </ul>
+</nav>
+
+<!-- 可选：简单的 JS 加载效果 -->
+<script>
+    window.addEventListener('load', function() {
+        const loading = document.getElementById('loading');
+        if (loading) {
+            loading.style.display = 'none';
+        }
+    });
+</script>
+</body>
+</html>

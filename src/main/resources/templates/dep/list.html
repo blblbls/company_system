@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>部门列表</title>
+  <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+  <style>
+    .container { margin-top: 30px; }
+    .table thead th { background-color: #f5f5f5; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>部门信息管理</h2>
+  <hr>
+
+  <!-- 顶部操作栏 -->
+  <div class="row" style="margin-bottom: 15px;">
+    <div class="col-md-12">
+      <a th:href="@{/dep/toAdd}" class="btn btn-primary">
+        <span class="glyphicon glyphicon-plus"></span> 新增部门
+      </a>
+    </div>
+  </div>
+
+  <!-- 数据表格 -->
+  <table class="table table-bordered table-hover">
+    <thead>
+    <tr>
+      <th>ID</th>
+      <th>部门名称</th>
+      <th>创建时间</th>
+      <th>更新时间</th>
+      <th>版本号</th>
+      <th>操作</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- 遍历 pageInfo.records (MyBatis-Plus 分页对象) -->
+    <tr th:each="dept : ${pageInfo.records}">
+      <td th:text="${dept.id}">101</td>
+      <td th:text="${dept.name}">财务部</td>
+      <!-- 格式化日期显示 -->
+      <td th:text="${#dates.format(dept.createtime, 'yyyy-MM-dd HH:mm:ss')}">2024-01-01</td>
+      <td th:text="${#dates.format(dept.updatetime, 'yyyy-MM-dd HH:mm:ss')}">-</td>
+      <td th:text="${dept.version}">1</td>
+      <td>
+        <!-- 修改按钮：传递 ID -->
+        <a th:href="@{/dep/toUpdate(id=${dept.id})}" class="btn btn-sm btn-info">修改</a>
+
+        <!-- 删除按钮：使用 onclick 确认 -->
+        <a href="javascript:void(0);"
+           th:onclick="'if(confirm(\'确定要删除部门 [' + ${dept.name} + '] 吗？\')){ window.location.href=\'/dep/delete/' + ${dept.id} + '\'; }'"
+           class="btn btn-sm btn-danger">删除</a>
+      </td>
+    </tr>
+
+    <!-- 如果没有数据 -->
+    <tr th:if="${#lists.isEmpty(pageInfo.records)}">
+      <td colspan="6" class="text-center">暂无数据</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <!-- 分页导航条 -->
+  <nav aria-label="Page navigation" th:if="${pageInfo.total > 0}">
+    <ul class="pagination">
+      <!-- 上一页 -->
+      <li th:class="${pageInfo.current == 1} ? 'disabled' : ''">
+        <a th:href="@{/dep/list(pageNum=${pageInfo.current - 1})}" aria-label="Previous">
+          <span aria-hidden="true">&laquo;</span>
+        </a>
+      </li>
+
+      <!-- 页码循环 -->
+      <li th:each="i : ${#numbers.sequence(1, pageInfo.pages)}"
+          th:class="${i == pageInfo.current} ? 'active' : ''">
+        <a th:href="@{/dep/list(pageNum=${i})}" th:text="${i}">1</a>
+      </li>
+
+      <!-- 下一页 -->
+      <li th:class="${pageInfo.current == pageInfo.pages} ? 'disabled' : ''">
+        <a th:href="@{/dep/list(pageNum=${pageInfo.current + 1})}" aria-label="Next">
+          <span aria-hidden="true">&raquo;</span>
+        </a>
+      </li>
+    </ul>
+    <span class="text-muted pull-right" style="margin-top: -30px; margin-right: 10px;">
+            共 <span th:text="${pageInfo.total}">0</span> 条记录，当前第 <span th:text="${pageInfo.current}">1</span>/<span th:text="${pageInfo.pages}">1</span> 页
+        </span>
+  </nav>
+
+</div>
+
+<script th:src="@{/js/jquery.min.js}"></script>
+<script th:src="@{/js/bootstrap.min.js}"></script>
+</body>
+</html>

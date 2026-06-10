@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>添加员工</title>
+  <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.0/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-4">
+<h3 class="mb-3">添加新员工</h3>
+
+<!-- 【关键点1】：必须加上 enctype="multipart/form-data" -->
+<form th:action="@{/emp2/toAdd}" method="post" enctype="multipart/form-data">
+
+  <div class="form-group">
+    <label>姓名</label>
+    <input type="text" name="name" class="form-control" required>
+  </div>
+
+  <!-- 假设你还有密码字段，按需保留 -->
+  <div class="form-group">
+    <label>密码</label>
+    <input type="password" name="pwd" class="form-control" required>
+  </div>
+
+  <div class="form-group">
+    <label>部门</label>
+    <select name="departid" class="form-control">
+      <option th:each="dep : ${departList}" th:value="${dep.id}" th:text="${dep.name}"></option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label>角色</label>
+    <select name="roleid" class="form-control">
+      <option th:each="role : ${rolesList}" th:value="${role.id}" th:text="${role.name}"></option>
+    </select>
+  </div>
+
+  <!-- 【关键点2】：必须有这个 file 输入框，且 name="file" -->
+  <div class="form-group">
+    <label>头像上传</label>
+    <input type="file" name="file" class="form-control-file">
+  </div>
+
+  <button type="submit" class="btn btn-success">保存</button>
+  <a th:href="@{/emp2/list2}" class="btn btn-secondary">返回</a>
+</form>
+</body>
+</html>
